@@ -1,40 +1,80 @@
 # Natural Language Processing
 
-A practical collection of Jupyter Notebook labs covering core natural-language processing concepts, from Python and data acquisition fundamentals to language models, text classification, and word embeddings.
+Lab work for the Natural Language Processing course in the BS Artificial Intelligence programme at COMSATS University Islamabad. The labs build up a classic NLP toolkit step by step: collecting and cleaning text, tokenisation, n-gram language models, text classification and word embeddings.
 
-The notebooks demonstrate each topic through explanatory exercises, runnable code, and small datasets. This repository documents the completed NLP practical work in a step-by-step progression.
+Every notebook is saved with its outputs, so results and plots are visible on GitHub without running anything.
 
-## What Has Been Completed
+## Results at a glance
 
-| Lab | Topic | Key Work |
+**Lab 05: n-gram language models (bigram perplexity on a held-out test sentence, lower is better)**
+
+| Method | Perplexity |
+|---|---|
+| Unsmoothed maximum likelihood | infinite (an unseen bigram gets probability 0) |
+| Laplace (add-1) | 39.81 |
+| Add-k (k = 0.5) | 29.53 |
+| Kneser-Ney (interpolated) | 12.69 |
+| Witten-Bell (interpolated) | **10.76** |
+
+On a second held-out sentence in a different style (a product review, with movie reviews standing in as training text), Laplace gave 100.72 while NLTK's Kneser-Ney returned infinity, so the ranking of smoothing methods depends on the test text.
+
+**Lab 06: SMS spam detection** ([SMS Spam Collection](https://www.kaggle.com/datasets/uciml/sms-spam-collection-dataset), 1,034 test messages after de-duplication and a stratified 80/20 split)
+
+| Model | Features | Test accuracy |
 |---|---|---|
-| [Lab 01](Lab01_Python_Essentials/) | Python essentials for NLP | String normalization, comprehensions, lambda expressions, sorting, `Counter`, JSON, UTF-8, and file handling |
-| [Lab 02](Lab02_Data_Acquisition/) | Data acquisition | PDF and DOCX extraction, public JSON APIs, BeautifulSoup HTML parsing, and structured web scraping |
-| [Lab 03](Lab03_Regex_Tokenization/) | Regex and tokenization | Pattern extraction, NLTK and spaCy tokenization, sentence segmentation, and trained versus blank pipelines |
-| [Lab 04](Lab04_Text_Normalization/) | Text cleaning and edit distance | Case and punctuation normalization, stop words, stemming, lemmatization, and dynamic-programming Levenshtein distance |
-| [Lab 05](Lab05_Ngram_Models/) | N-gram language models | MLE bigram and trigram models, Laplace and Lidstone smoothing, Kneser-Ney, and Witten-Bell smoothing |
-| [Lab 06](Lab06_Text_Classification/FA23-BAI-059_Lab06.ipynb) | Text classification | SMS spam detection with text cleaning, bag-of-words and TF-IDF, Naive Bayes, Logistic Regression, evaluation metrics, class imbalance, and scikit-learn pipelines |
-| [Lab 09](Lab09_Vector_Semantics/FA23-BAI-059_Lab09.ipynb) | Vector semantics and word embeddings | Cosine similarity, co-occurrence and PPMI vectors, pretrained Word2Vec, word analogies, spaCy similarity, and training a custom Word2Vec model |
+| Multinomial Naive Bayes | Bag of words | **98.65%** |
+| Logistic Regression | Bag of words | 98.07% |
+| Logistic Regression | TF-IDF | 96.23% |
+| Multinomial Naive Bayes | TF-IDF | 95.65% |
+| TF-IDF + Logistic Regression pipeline, tuned with `GridSearchCV` | raw text | 97.97% (spam F1 0.9183, cross-validated F1 0.9355) |
 
-The Lab 06 folder also keeps an earlier introductory notebook, [Lab06_Naive_Bayes_Logistic_Regression.ipynb](Lab06_Text_Classification/Lab06_Naive_Bayes_Logistic_Regression.ipynb), based on a small movie review dataset.
+**Lab 09: word embeddings**
 
-## Technologies and Libraries
+| Experiment | Result |
+|---|---|
+| Pretrained Google News Word2Vec on the Google analogy test set | **74.01%** (14,307 of 19,330 questions) |
+| Own Word2Vec on the Brown corpus (980,770 tokens, 100 dimensions): CBOW vs skip-gram, Spearman correlation with human WordSim-353 ratings | CBOW 0.26, **skip-gram 0.45** |
+| Own skip-gram model vs pretrained model, agreement with human ratings on the same 273 word pairs | 0.44 vs **0.69** |
 
-- Python 3
-- Jupyter Notebook
-- Pandas and NumPy
-- NLTK
-- spaCy
-- scikit-learn
-- gensim
-- Matplotlib and Seaborn
-- SciPy and joblib
-- Requests
-- BeautifulSoup
-- PyPDF2
-- python-docx
+## Labs
 
-## Repository Structure
+| Lab | Topic | What is in it |
+|---|---|---|
+| [01](Lab01_Python_Essentials/) | Python for NLP | String normalisation, comprehensions, `Counter`, JSON, UTF-8 handling and encoding errors |
+| [02](Lab02_Data_Acquisition/) | Data acquisition | Text from PDF and DOCX files, a public JSON API, HTML parsing and scraping with BeautifulSoup |
+| [03](Lab03_Regex_Tokenization/) | Regex and tokenisation | Extracting order numbers, emails and phone numbers; NLTK vs spaCy tokenisation and sentence segmentation |
+| [04](Lab04_Text_Normalization/) | Cleaning and edit distance | Normalisation, stop words in NLTK and spaCy, stemming vs lemmatisation, and Levenshtein distance written as a **dynamic-programming table from scratch**, used for spelling suggestions |
+| [05](Lab05_Ngram_Models/) | N-gram language models | Maximum-likelihood bigram and trigram models, Laplace and add-k smoothing, Kneser-Ney and Witten-Bell (with NLTK's `nltk.lm`), perplexity comparison |
+| [06](Lab06_Text_Classification/FA23-BAI-059_Lab06.ipynb) | Text classification | Bag of words vs TF-IDF, vectoriser parameters, Naive Bayes vs Logistic Regression, a data-leakage demonstration, confusion matrices, class imbalance, a tuned and saved scikit-learn pipeline |
+| [09](Lab09_Vector_Semantics/FA23-BAI-059_Lab09.ipynb) | Vector semantics | Cosine similarity **from scratch** (checked against scikit-learn), word-word co-occurrence and PPMI matrices, pretrained Word2Vec, analogies and their failures, spaCy similarity, training and comparing my own Word2Vec models |
+
+The Lab 06 folder also contains an earlier introductory notebook, [Lab06_Naive_Bayes_Logistic_Regression.ipynb](Lab06_Text_Classification/Lab06_Naive_Bayes_Logistic_Regression.ipynb). It demonstrates the API on a handful of movie reviews, so its accuracy numbers (on 4 to 9 test sentences) are not meaningful as results.
+
+## What I took away
+
+- **Smoothing changes everything for n-grams.** Without it a single unseen bigram makes a sentence impossible; Witten-Bell and Kneser-Ney beat simple add-k by a wide margin on held-out text.
+- **Simple models are strong baselines.** On SMS spam, Naive Bayes on plain word counts beat every TF-IDF variant before tuning.
+- **Leakage is subtle.** Fitting the vectoriser on test data changes the vocabulary and idf weights, so the honest pipeline fits on training data only.
+- **Corpus size dominates embeddings.** A Word2Vec model trained in under a minute on one million words captures real structure, but a model trained on about 100 billion words agrees with human similarity judgements far better.
+- **Embeddings inherit their data.** Analogy arithmetic recovers grammatical patterns well, but also exposes gender stereotypes learned from news text.
+
+## Running the notebooks
+
+```bash
+git clone https://github.com/abdullahghaffar9/Natural-Language-Processing.git
+cd Natural-Language-Processing
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install jupyter numpy pandas nltk spacy scikit-learn scipy joblib matplotlib seaborn gensim requests beautifulsoup4 PyPDF2 python-docx
+python -m spacy download en_core_web_sm
+python -m spacy download en_core_web_md
+python -m nltk.downloader punkt punkt_tab stopwords brown
+jupyter notebook
+```
+
+Lab 09 downloads the pretrained `word2vec-google-news-300` vectors (about 1.7 GB) on its first run and needs several gigabytes of memory. Lab 02 calls public websites and APIs, which can change over time.
+
+## Repository structure
 
 ```text
 Lab01_Python_Essentials/
@@ -44,55 +84,5 @@ Lab04_Text_Normalization/
 Lab05_Ngram_Models/
 Lab06_Text_Classification/
 Lab09_Vector_Semantics/
-datasets/
+datasets/          text, CSV and JSON files used by the labs, including spam.csv for Lab 06
 ```
-
-The `datasets/` directory contains supporting text, CSV, and JSON files used across the labs. `datasets/spam.csv` is the [SMS Spam Collection Dataset](https://www.kaggle.com/datasets/uciml/sms-spam-collection-dataset) used in Lab 06.
-
-## Getting Started
-
-Clone the repository and create a virtual environment:
-
-```bash
-git clone https://github.com/abdullahghaffar9/Natural-Language-Processing.git
-cd Natural-Language-Processing
-
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install jupyter numpy pandas nltk spacy scikit-learn scipy joblib matplotlib seaborn gensim requests beautifulsoup4 PyPDF2 python-docx
-```
-
-On Windows, activate the environment with:
-
-```bash
-.venv\Scripts\activate
-```
-
-Download the spaCy English models and any required NLTK resources as indicated by the notebooks:
-
-```bash
-python -m spacy download en_core_web_sm
-python -m spacy download en_core_web_md
-python -m nltk.downloader punkt stopwords punkt_tab brown
-```
-
-Start Jupyter and open a lab notebook:
-
-```bash
-jupyter notebook
-```
-
-Lab 09 downloads the pretrained `word2vec-google-news-300` vectors (about 1.6 GB) through `gensim.downloader` on its first run and needs several gigabytes of free memory.
-
-Some acquisition exercises use external websites or public API responses. Network access may be required, and those external sources can change over time.
-
-## Learning Outcomes
-
-- Prepare and manipulate text data in Python
-- Extract text and structured content from PDFs, DOCX files, APIs, and web pages
-- Use regular expressions, tokenization, and sentence segmentation
-- Clean and normalize text with stemming and lemmatization
-- Calculate edit distance and compare n-gram smoothing techniques
-- Convert text into numerical features and train text classifiers
-- Measure semantic similarity with count-based and neural word embeddings
